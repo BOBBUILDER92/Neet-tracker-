@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEET 2027 Master Planner &amp; Progress Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 font-sans antialiased min-h-screen pb-24 overflow-x-hidden">
+
+  <!-- Clean Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5">
+      <!-- Title Row -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-[15px] sm:text-base font-bold tracking-tight text-slate-900 truncate">NEET 2027</h1>
+          <span id="countdownBadge" class="shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">90d to Apr 1</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="backupBtn" type="button" class="text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-2.5 py-1 rounded-lg transition-colors">
+            Backup
+          </button>
+          <button id="resetBtn" type="button" class="text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Progress Strip -->
+      <div class="mt-2.5">
+        <div class="flex items-baseline justify-between gap-2 text-xs">
+          <div class="flex items-baseline gap-2">
+            <span class="font-bold text-slate-900 text-sm"><span id="overallCompletedCount">0</span><span class="text-slate-400 font-medium">/82</span></span>
+            <span id="overallPercent" class="text-[11px] font-semibold text-slate-500">0%</span>
+            <span class="text-slate-300">·</span>
+            <span id="high56Count" class="text-[11px] font-medium text-teal-700">High-Yield 0/57</span>
+          </div>
+          <div class="text-right shrink-0">
+            <span id="estimatedMarks" class="text-sm font-bold text-slate-900">0</span><span class="text-[11px] text-slate-400 font-medium"> / 720</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1.5">
+          <div id="overallProgressBar" class="h-full bg-slate-900 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Minimal Subject Strip -->
+        <div class="grid grid-cols-3 divide-x divide-slate-200/80 mt-2 text-[11px]">
+          <div class="pr-2.5">
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Phy <span id="phyChDone" class="text-slate-400">0/28</span></span>
+              <span id="physicsMarks" class="font-semibold text-slate-800">0/180</span>
+            </div>
+            <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden mt-1">
+              <div id="physicsBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="px-2.5">
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Chem <span id="chemChDone" class="text-slate-400">0/22</span></span>
+              <span id="chemistryMarks" class="font-semibold text-slate-800">0/180</span>
+            </div>
+            <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden mt-1">
+              <div id="chemistryBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="pl-2.5">
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Bio <span id="bioChDone" class="text-slate-400">0/32</span></span>
+              <span id="biologyMarks" class="font-semibold text-slate-800">0/360</span>
+            </div>
+            <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden mt-1">
+              <div id="biologyBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segmented Navigation -->
+      <nav class="grid grid-cols-4 gap-1 bg-slate-100/90 p-1 rounded-xl mt-2.5" aria-label="Main Views">
+        <button type="button" data-view="today" class="main-tab py-1.5 px-1 text-xs font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-2xs flex items-center justify-center gap-1.5">
+          <span>Today</span>
+          <span id="dueRevBadge" class="hidden text-[10px] font-bold px-1.5 rounded-full bg-rose-600 text-white leading-4">0</span>
+        </button>
+        <button type="button" data-view="weeks" class="main-tab py-1.5 px-1 text-xs font-medium rounded-lg transition-all text-slate-500 hover:text-slate-900">13-Week</button>
+        <button type="button" data-view="chapters" class="main-tab py-1.5 px-1 text-xs font-medium rounded-lg transition-all text-slate-500 hover:text-slate-900">Chapters</button>
+        <button type="button" data-view="mocks" class="main-tab py-1.5 px-1 text-xs font-medium rounded-lg transition-all text-slate-500 hover:text-slate-900">Mocks</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-2xl mx-auto px-4 pt-5">
+
+    <!-- ==================== VIEW 1: TODAY & 1-4-7-14-21 ==================== -->
+    <section id="view-today" class="space-y-5">
+      <!-- Date & Active Phase -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div id="todayPhaseTag" class="text-[11px] font-semibold text-teal-700">Week 1 · Foundation Sprint</div>
+            <h2 id="todayDateLabel" class="text-lg font-bold text-slate-900 tracking-tight mt-0.5">Fri, 1 Jan 2027</h2>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="prevDayBtn" type="button" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 rounded-lg transition-colors" aria-label="Previous day">←</button>
+            <input id="datePicker" type="date" min="2026-12-30" max="2027-05-02" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800">
+            <button id="nextDayBtn" type="button" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200/80 text-slate-700 rounded-lg transition-colors" aria-label="Next day">→</button>
+          </div>
+        </div>
+        <div id="todayContextBanner" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"></div>
+      </div>
+
+      <!-- 1-4-7-14-21 Revision Queue -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">1-4-7-14-21 Revision Queue</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Cap daily queue at 90m; Sunday Part Tests count for D14/D21.</p>
+          </div>
+          <span id="revQueueSummary" class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 due</span>
+        </div>
+        <div id="revQueueList" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Daily Timetable Checklist -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 id="dailyScheduleTitle" class="text-sm font-bold text-slate-900">Daily Checklist</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Biology &amp; mocks fixed to 2:00–5:00 PM NEET window.</p>
+          </div>
+          <span id="dailyDoneCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0/8</span>
+        </div>
+        <div id="dailyChecklist" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Active Week Target Chapters -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 id="activeWeekQuickTitle" class="text-sm font-bold text-slate-900">This Week’s Chapters</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Check off a chapter when done to start its 21-day revision cycle.</p>
+          </div>
+          <button id="jumpToWeeksBtn" type="button" class="text-xs font-semibold text-teal-700 hover:text-teal-800 shrink-0">All 13 Weeks →</button>
+        </div>
+        <div id="activeWeekQuickList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 13-WEEK SYLLABUS PLAN ==================== -->
+    <section id="view-weeks" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">13-Week Roadmap</h2>
+            <p class="text-xs text-slate-400 mt-0.5">1 Jan – 31 Mar 2027 · 82 chapters · 36 Detailed, 46 One-Shot</p>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button type="button" data-weekfilter="all" class="week-filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-2xs">All</button>
+            <button type="button" data-weekfilter="pending" class="week-filter-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-500 hover:text-slate-900">Active</button>
+            <button type="button" data-weekfilter="done" class="week-filter-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-500 hover:text-slate-900">Done</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 divide-x divide-slate-100 mt-3.5 pt-3 border-t border-slate-100 text-xs">
+          <div class="pr-2.5">
+            <div class="font-semibold text-slate-900">Jan · W1–W4</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Foundations, Mechanics, Genetics</div>
+          </div>
+          <div class="px-2.5">
+            <div class="font-semibold text-slate-900">Feb · W5–W8</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Electro, Organic, Human Phys</div>
+          </div>
+          <div class="pl-2.5">
+            <div class="font-semibold text-slate-900">Mar · W9–W13</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Optics, Modern, One-Shots</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="weeksContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: ALL 82 CHAPTERS ==================== -->
+    <section id="view-chapters" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+        <!-- Subject Tabs -->
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-subject="All" class="subject-tab py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-slate-900 shadow-2xs">All</button>
+          <button type="button" data-subject="Physics" class="subject-tab py-1.5 text-xs font-medium rounded-lg transition-all text-slate-500 hover:text-slate-900">Physics</button>
+          <button type="button" data-subject="Chemistry" class="subject-tab py-1.5 text-xs font-medium rounded-lg transition-all text-slate-500 hover:text-slate-900">Chemistry</button>
+          <button type="button" data-subject="Biology" class="subject-tab py-1.5 text-xs font-medium rounded-lg transition-all text-slate-500 hover:text-slate-900">Biology</button>
+        </div>
+
+        <!-- Search + Filters Toggle -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Search chapters, week, prereq..." class="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-slate-400">
+            <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1" aria-label="Clear search">✕</button>
+          </div>
+          <button id="toggleMoreFiltersBtn" type="button" class="shrink-0 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5">
+            <span>Filters</span>
+            <span id="activeFilterCount" class="hidden text-[10px] font-bold px-1.5 rounded-full bg-slate-900 text-white">0</span>
+          </button>
+        </div>
+
+        <!-- Quick Mode Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-mode="All" class="mode-pill px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-900 text-white">All</button>
+            <button type="button" data-mode="Detailed" class="mode-pill px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Detailed (36)</button>
+            <button type="button" data-mode="One-Shot" class="mode-pill px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">One-Shot (46)</button>
+            <button type="button" id="high56Toggle" class="px-2.5 py-1 text-xs font-medium rounded-full border border-slate-200 text-slate-600 hover:border-teal-500 hover:text-teal-700">High-Yield (57)</button>
+          </div>
+          <span id="visibleCount" class="text-xs text-slate-400 font-medium">82 chapters</span>
+        </div>
+
+        <!-- Collapsible Advanced Filters -->
+        <div id="moreFiltersPanel" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-slate-400 w-14 shrink-0">Group:</span>
+            <button type="button" data-group="week" class="group-toggle px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-900 text-white">Week</button>
+            <button type="button" data-group="priority" class="group-toggle px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Priority</button>
+            <button type="button" data-group="class" class="group-toggle px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Class</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-slate-400 w-14 shrink-0">Class:</span>
+            <button type="button" data-class="All" class="class-pill px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-900 text-white">All</button>
+            <button type="button" data-class="11" class="class-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">11th</button>
+            <button type="button" data-class="12" class="class-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">12th</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-slate-400 w-14 shrink-0">Priority:</span>
+            <button type="button" data-priority="All" class="priority-pill px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-900 text-white">All</button>
+            <button type="button" data-priority="Foundation" class="priority-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Foundation</button>
+            <button type="button" data-priority="High" class="priority-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">High</button>
+            <button type="button" data-priority="Medium" class="priority-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Medium</button>
+            <button type="button" data-priority="Low" class="priority-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Low</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-slate-400 w-14 shrink-0">Status:</span>
+            <button type="button" data-status="All" class="status-pill px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-900 text-white">All</button>
+            <button type="button" data-status="Pending" class="status-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Pending</button>
+            <button type="button" data-status="Completed" class="status-pill px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Completed</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chapterList" class="space-y-6"></div>
+      <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200/80 p-10 text-center">
+        <p class="text-sm font-semibold text-slate-700">No chapters match your filters.</p>
+        <p class="text-xs text-slate-400 mt-1">Clear your search or reset a filter.</p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MOCK TESTS & APRIL REVISION ==================== -->
+    <section id="view-mocks" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Mock Tests &amp; Score Trend</h2>
+            <p class="text-xs text-slate-400 mt-0.5">180 Qs · 180 min (2:00–5:00 PM) · Mix OMR &amp; CBT until NTA 2027 notice</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 divide-x divide-slate-100 text-center py-2 border-y border-slate-100">
+          <div>
+            <div id="mockCountStat" class="text-base font-bold text-slate-900">0/23</div>
+            <div class="text-[11px] text-slate-400">Done</div>
+          </div>
+          <div>
+            <div id="mockBestStat" class="text-base font-bold text-emerald-600">—</div>
+            <div class="text-[11px] text-slate-400">Best</div>
+          </div>
+          <div>
+            <div id="mockAvgStat" class="text-base font-bold text-slate-800">—</div>
+            <div class="text-[11px] text-slate-400">Average</div>
+          </div>
+          <div>
+            <div id="mockLastStat" class="text-base font-bold text-teal-700">—</div>
+            <div class="text-[11px] text-slate-400">Latest</div>
+          </div>
+        </div>
+
+        <div id="mockChartWrap" class="mt-3"></div>
+      </div>
+
+      <!-- April 3-Round Rapid Revision -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+        <h3 class="text-sm font-bold text-slate-900 mb-2">April Rapid NCERT &amp; Formula Passes</h3>
+        <div id="aprilRoundsList" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Filter Mocks -->
+      <div class="flex items-center gap-1.5">
+        <button type="button" data-mockfilter="all" class="mock-filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-900 text-white">All (23)</button>
+        <button type="button" data-mockfilter="april" class="mock-filter-btn px-3 py-1.5 text-xs font-medium rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">April Full (15)</button>
+        <button type="button" data-mockfilter="part" class="mock-filter-btn px-3 py-1.5 text-xs font-medium rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Jan–Mar Part (8)</button>
+      </div>
+
+      <div id="mocksList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Backup / Restore Modal -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">Backup &amp; Restore</h2>
+        <button id="closeBackupBtn" type="button" class="text-slate-400 hover:text-slate-700 text-sm px-2 py-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Copy this JSON to transfer progress between your phone and tablet, or paste a backup to restore.</p>
+      <textarea id="backupTextarea" rows="6" class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:outline-none focus:border-slate-400"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button id="copyBackupBtn" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl">Copy JSON</button>
+        <button id="importBackupBtn" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl">Import JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <h2 class="text-sm font-bold text-slate-900">Reset All Progress?</h2>
+      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">This clears all 82 chapters, 1-4-7-14-21 revision logs, daily checklists, and mock scores. This cannot be undone.</p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="cancelResetBtn" type="button" class="px-3.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Cancel</button>
+        <button id="confirmResetBtn" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const CHAPTERS = [
+      // PHYSICS (28)
+      { id: 'phy-1', subject: 'Physics', branch: '', name: 'Motion in a Straight Line', cls: 11, qs: '1–2 Qs', avgQ: 1.5, priority: 'Foundation', week: 1, mode: 'Detailed', high56: true, pdfAvg: '1.8', prereq: '3h Basic Maths & Vectors primer first!' },
+      { id: 'phy-2', subject: 'Physics', branch: '', name: 'Motion in a Plane', cls: 11, qs: '1–2 Qs', avgQ: 1.5, priority: 'Foundation', week: 1, mode: 'Detailed', high56: false, pdfAvg: '', prereq: 'Vectors, Motion in 1D' },
+      { id: 'phy-3', subject: 'Physics', branch: '', name: 'Laws of Motion', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 2, mode: 'Detailed', high56: true, pdfAvg: '1.8', prereq: 'Vectors, Kinematics' },
+      { id: 'phy-4', subject: 'Physics', branch: '', name: 'Work, Energy & Power', cls: 11, qs: '2 Qs', avgQ: 2.0, priority: 'High', week: 2, mode: 'Detailed', high56: true, pdfAvg: '1.8', prereq: 'Laws of Motion' },
+      { id: 'phy-5', subject: 'Physics', branch: '', name: 'System of Particles & Rotational Motion', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 3, mode: 'Detailed', high56: true, pdfAvg: '1.8', prereq: 'WEP, Laws of Motion' },
+      { id: 'phy-6', subject: 'Physics', branch: '', name: 'Thermodynamics', cls: 11, qs: '2 Qs', avgQ: 2.0, priority: 'High', week: 4, mode: 'Detailed', high56: true, pdfAvg: '1.5', prereq: 'Chem Thermo helps' },
+      { id: 'phy-7', subject: 'Physics', branch: '', name: 'Electric Charges & Fields', cls: 12, qs: '2 Qs', avgQ: 2.0, priority: 'High', week: 5, mode: 'Detailed', high56: true, pdfAvg: '3.5', prereq: 'Vectors, Kinematics' },
+      { id: 'phy-8', subject: 'Physics', branch: '', name: 'Electrostatic Potential & Capacitance', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 5, mode: 'Detailed', high56: true, pdfAvg: '3.5', prereq: 'Charges & Fields, WEP' },
+      { id: 'phy-9', subject: 'Physics', branch: '', name: 'Current Electricity', cls: 12, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 6, mode: 'Detailed', high56: true, pdfAvg: '3.5', prereq: 'Potential & Cap' },
+      { id: 'phy-10', subject: 'Physics', branch: '', name: 'Moving Charges & Magnetism', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 7, mode: 'Detailed', high56: true, pdfAvg: '2.0', prereq: 'Current Elec, Cross product' },
+      { id: 'phy-11', subject: 'Physics', branch: '', name: 'Alternating Current', cls: 12, qs: '2 Qs', avgQ: 2.0, priority: 'High', week: 8, mode: 'Detailed', high56: true, pdfAvg: '2.0', prereq: 'EMI, Phasors' },
+      { id: 'phy-12', subject: 'Physics', branch: '', name: 'Ray Optics & Optical Instruments', cls: 12, qs: '3 Qs', avgQ: 3.0, priority: 'High', week: 9, mode: 'Detailed', high56: true, pdfAvg: '2.5', prereq: 'Geometry, Sign convention' },
+      { id: 'phy-13', subject: 'Physics', branch: '', name: 'Wave Optics', cls: 12, qs: '2 Qs', avgQ: 2.0, priority: 'High', week: 9, mode: 'Detailed', high56: true, pdfAvg: '1.5', prereq: 'Ray Optics, Phase' },
+      { id: 'phy-14', subject: 'Physics', branch: '', name: 'Dual Nature of Radiation & Matter', cls: 12, qs: '2 Qs', avgQ: 2.0, priority: 'High', week: 10, mode: 'One-Shot', high56: true, pdfAvg: '1.8', prereq: 'None (graphs + formulas)' },
+      { id: 'phy-15', subject: 'Physics', branch: '', name: 'Atoms', cls: 12, qs: '1–2 Qs', avgQ: 1.5, priority: 'High', week: 10, mode: 'One-Shot', high56: true, pdfAvg: '2.0', prereq: 'Structure of Atom (Chem)' },
+      { id: 'phy-16', subject: 'Physics', branch: '', name: 'Nuclei', cls: 12, qs: '1–2 Qs', avgQ: 1.5, priority: 'High', week: 10, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Atoms' },
+      { id: 'phy-17', subject: 'Physics', branch: '', name: 'Semiconductor Electronics', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 11, mode: 'One-Shot', high56: true, pdfAvg: '2.8', prereq: 'None (diodes + logic gates)' },
+      { id: 'phy-18', subject: 'Physics', branch: '', name: 'Units & Measurements (+ Experimental Skills)', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 3, mode: 'One-Shot', high56: true, pdfAvg: '2.0', prereq: 'None (vernier/screw gauge)' },
+      { id: 'phy-19', subject: 'Physics', branch: '', name: 'Gravitation', cls: 11, qs: '2 Qs', avgQ: 2.0, priority: 'Medium', week: 6, mode: 'One-Shot', high56: true, pdfAvg: '2.0', prereq: 'Electrostatics analogy' },
+      { id: 'phy-20', subject: 'Physics', branch: '', name: 'Kinetic Theory of Gases', cls: 11, qs: '1–2 Qs', avgQ: 1.5, priority: 'Medium', week: 4, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Thermo' },
+      { id: 'phy-21', subject: 'Physics', branch: '', name: 'Oscillations', cls: 11, qs: '1–2 Qs', avgQ: 1.5, priority: 'Medium', week: 12, mode: 'Detailed', high56: true, pdfAvg: '1.5', prereq: 'WEP, Phasors from AC (needed before Waves)' },
+      { id: 'phy-22', subject: 'Physics', branch: '', name: 'Electromagnetic Induction', cls: 12, qs: '1–2 Qs', avgQ: 1.5, priority: 'Medium', week: 8, mode: 'Detailed', high56: false, pdfAvg: '', prereq: 'Magnetism, Flux' },
+      { id: 'phy-23', subject: 'Physics', branch: '', name: 'Mechanical Properties of Solids', cls: 11, qs: '1 Q', avgQ: 1.0, priority: 'Low', week: 13, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'None (stress–strain)' },
+      { id: 'phy-24', subject: 'Physics', branch: '', name: 'Mechanical Properties of Fluids', cls: 11, qs: '1–2 Qs', avgQ: 1.5, priority: 'Low', week: 13, mode: 'Detailed', high56: false, pdfAvg: '', prereq: 'WEP (concept-heavy: buoyancy & Bernoulli)' },
+      { id: 'phy-25', subject: 'Physics', branch: '', name: 'Thermal Properties of Matter', cls: 11, qs: '1–2 Qs', avgQ: 1.5, priority: 'Low', week: 12, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Thermo basics' },
+      { id: 'phy-26', subject: 'Physics', branch: '', name: 'Waves', cls: 11, qs: '1 Q', avgQ: 1.0, priority: 'Low', week: 12, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Oscillations' },
+      { id: 'phy-27', subject: 'Physics', branch: '', name: 'Magnetism & Matter', cls: 12, qs: '1 Q', avgQ: 1.0, priority: 'Low', week: 7, mode: 'One-Shot', high56: true, pdfAvg: '1.2', prereq: 'Moving Charges & Mag' },
+      { id: 'phy-28', subject: 'Physics', branch: '', name: 'Electromagnetic Waves', cls: 12, qs: '1 Q', avgQ: 1.0, priority: 'Low', week: 11, mode: 'One-Shot', high56: true, pdfAvg: '1.8', prereq: 'None (spectrum + eqs)' },
+
+      // CHEMISTRY (22)
+      { id: 'chem-1', subject: 'Chemistry', branch: 'Physical', name: 'Some Basic Concepts of Chemistry', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'Foundation', week: 1, mode: 'Detailed', high56: true, pdfAvg: '2.0', prereq: 'None (Mole concept)' },
+      { id: 'chem-2', subject: 'Chemistry', branch: 'Physical', name: 'Structure of Atom', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'Foundation', week: 1, mode: 'Detailed', high56: false, pdfAvg: '', prereq: 'None (Quantum nos.)' },
+      { id: 'chem-3', subject: 'Chemistry', branch: 'Inorganic', name: 'Classification of Elements & Periodicity', cls: 11, qs: '1–2 Qs', avgQ: 1.5, priority: 'Foundation', week: 2, mode: 'One-Shot', high56: true, pdfAvg: '1.8', prereq: 'Structure of Atom' },
+      { id: 'chem-4', subject: 'Chemistry', branch: 'Inorganic', name: 'Chemical Bonding & Molecular Structure', cls: 11, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 2, mode: 'Detailed', high56: true, pdfAvg: '2.2', prereq: 'Periodicity, Atom' },
+      { id: 'chem-5', subject: 'Chemistry', branch: 'Physical', name: 'Chemical Thermodynamics', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 3, mode: 'Detailed', high56: true, pdfAvg: '2.0', prereq: 'Mole concept' },
+      { id: 'chem-6', subject: 'Chemistry', branch: 'Physical', name: 'Equilibrium (Chemical + Ionic)', cls: 11, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 4, mode: 'Detailed', high56: true, pdfAvg: '2.2', prereq: 'Mole, Chem Thermo' },
+      { id: 'chem-7', subject: 'Chemistry', branch: 'Organic', name: 'Some Basic Principles of Organic Chemistry (GOC)', cls: 11, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 5, mode: 'Detailed', high56: true, pdfAvg: '2.8', prereq: 'Chemical Bonding' },
+      { id: 'chem-8', subject: 'Chemistry', branch: 'Organic', name: 'Hydrocarbons', cls: 11, qs: '3 Qs', avgQ: 3.0, priority: 'High', week: 6, mode: 'Detailed', high56: true, pdfAvg: '3.2', prereq: 'GOC' },
+      { id: 'chem-9', subject: 'Chemistry', branch: 'Physical', name: 'Solutions', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 10, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Mole concept' },
+      { id: 'chem-10', subject: 'Chemistry', branch: 'Physical', name: 'Electrochemistry', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 10, mode: 'Detailed', high56: true, pdfAvg: '1.8', prereq: '90m Redox primer, Equil.' },
+      { id: 'chem-11', subject: 'Chemistry', branch: 'Physical', name: 'Chemical Kinetics', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 11, mode: 'One-Shot', high56: true, pdfAvg: '2.5', prereq: 'Logs & rate laws' },
+      { id: 'chem-12', subject: 'Chemistry', branch: 'Inorganic', name: 'd- and f-Block Elements', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 7, mode: 'One-Shot', high56: true, pdfAvg: '2.5', prereq: 'Periodicity' },
+      { id: 'chem-13', subject: 'Chemistry', branch: 'Inorganic', name: 'Coordination Compounds', cls: 12, qs: '3 Qs', avgQ: 3.0, priority: 'High', week: 7, mode: 'Detailed', high56: true, pdfAvg: '3.8', prereq: 'Chemical Bonding' },
+      { id: 'chem-14', subject: 'Chemistry', branch: 'Organic', name: 'Alcohols, Phenols & Ethers', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 8, mode: 'Detailed', high56: true, pdfAvg: '1.8', prereq: 'Haloalkanes, GOC' },
+      { id: 'chem-15', subject: 'Chemistry', branch: 'Organic', name: 'Aldehydes, Ketones & Carboxylic Acids', cls: 12, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 9, mode: 'Detailed', high56: true, pdfAvg: '2.5', prereq: 'Alcohols, GOC' },
+      { id: 'chem-16', subject: 'Chemistry', branch: 'Inorganic', name: 'p-Block Elements (Groups 13–18)', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 12, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Periodicity, Bonding' },
+      { id: 'chem-17', subject: 'Chemistry', branch: 'Organic', name: 'Haloalkanes & Haloarenes', cls: 12, qs: '2 Qs', avgQ: 2.0, priority: 'Medium', week: 8, mode: 'Detailed', high56: false, pdfAvg: '', prereq: 'GOC, Hydrocarbons' },
+      { id: 'chem-18', subject: 'Chemistry', branch: 'Organic', name: 'Amines (Organic Compounds Containing Nitrogen)', cls: 12, qs: '2 Qs', avgQ: 2.0, priority: 'Medium', week: 11, mode: 'One-Shot', high56: true, pdfAvg: '1.8', prereq: 'Aldehydes, GOC' },
+      { id: 'chem-19', subject: 'Chemistry', branch: 'Organic', name: 'Biomolecules', cls: 12, qs: '2 Qs', avgQ: 2.0, priority: 'Medium', week: 12, mode: 'One-Shot', high56: true, pdfAvg: '1.8', prereq: 'Bio Biomolecules helps' },
+      { id: 'chem-20', subject: 'Chemistry', branch: 'Physical', name: 'Redox Reactions', cls: 11, qs: '1 Q', avgQ: 1.0, priority: 'Low', week: 13, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Quick primer before W10' },
+      { id: 'chem-21', subject: 'Chemistry', branch: 'Organic', name: 'Purification & Characterisation of Organic Compounds', cls: 11, qs: '1–2 Qs', avgQ: 1.5, priority: 'Low', week: 13, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'GOC basics' },
+      { id: 'chem-22', subject: 'Chemistry', branch: 'Practical', name: 'Principles Related to Practical Chemistry', cls: 12, qs: '1–2 Qs', avgQ: 1.5, priority: 'Low', week: 13, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Salt analysis tables' },
+
+      // BIOLOGY (32)
+      { id: 'bio-1', subject: 'Biology', branch: '', name: 'Cell: The Unit of Life', cls: 11, qs: '3–4 Qs', avgQ: 3.5, priority: 'Foundation', week: 1, mode: 'One-Shot', high56: true, pdfAvg: '3.7', prereq: 'None (NCERT line-by-line One-Shot)' },
+      { id: 'bio-2', subject: 'Biology', branch: '', name: 'Biomolecules', cls: 11, qs: '3–4 Qs', avgQ: 3.5, priority: 'Foundation', week: 1, mode: 'Detailed', high56: true, pdfAvg: '4.7', prereq: 'None (enzymes + polymers)' },
+      { id: 'bio-3', subject: 'Biology', branch: '', name: 'Cell Cycle and Cell Division', cls: 11, qs: '3–4 Qs', avgQ: 3.5, priority: 'Foundation', week: 1, mode: 'Detailed', high56: true, pdfAvg: '3.7', prereq: 'Cell: Unit of Life' },
+      { id: 'bio-4', subject: 'Biology', branch: '', name: 'Animal Kingdom', cls: 11, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 2, mode: 'One-Shot', high56: true, pdfAvg: '3.3', prereq: 'None (phylum chart)' },
+      { id: 'bio-5', subject: 'Biology', branch: '', name: 'Photosynthesis in Higher Plants', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 7, mode: 'Detailed', high56: true, pdfAvg: '2.7', prereq: 'Cell, Biomolecules' },
+      { id: 'bio-6', subject: 'Biology', branch: '', name: 'Plant Growth and Development', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 8, mode: 'One-Shot', high56: true, pdfAvg: '2.7', prereq: 'None (PGR table)' },
+      { id: 'bio-7', subject: 'Biology', branch: '', name: 'Breathing and Exchange of Gases', cls: 11, qs: '2 Qs', avgQ: 2.0, priority: 'High', week: 8, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'None (lung volumes)' },
+      { id: 'bio-8', subject: 'Biology', branch: '', name: 'Body Fluids and Circulation', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 8, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'None (ECG + cardiac cycle)' },
+      { id: 'bio-9', subject: 'Biology', branch: '', name: 'Locomotion and Movement', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 9, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'None (muscle + bones)' },
+      { id: 'bio-10', subject: 'Biology', branch: '', name: 'Chemical Coordination and Integration', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 9, mode: 'One-Shot', high56: true, pdfAvg: '2.7', prereq: 'None (hormone sheet)' },
+      { id: 'bio-11', subject: 'Biology', branch: '', name: 'Sexual Reproduction in Flowering Plants', cls: 12, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 6, mode: 'One-Shot', high56: true, pdfAvg: '3.7', prereq: 'Cell Cycle' },
+      { id: 'bio-12', subject: 'Biology', branch: '', name: 'Human Reproduction', cls: 12, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 3, mode: 'One-Shot', high56: true, pdfAvg: '4.0', prereq: 'Cell Cycle (NCERT line-by-line One-Shot)' },
+      { id: 'bio-13', subject: 'Biology', branch: '', name: 'Principles of Inheritance and Variation', cls: 12, qs: '4–5 Qs', avgQ: 4.5, priority: 'High', week: 3, mode: 'Detailed', high56: true, pdfAvg: '4.7', prereq: 'Cell Cycle (meiosis)' },
+      { id: 'bio-14', subject: 'Biology', branch: '', name: 'Molecular Basis of Inheritance', cls: 12, qs: '5–6 Qs', avgQ: 5.5, priority: 'High', week: 4, mode: 'Detailed', high56: true, pdfAvg: '7.0', prereq: 'Biomolecules, Inheritance' },
+      { id: 'bio-15', subject: 'Biology', branch: '', name: 'Human Health and Disease', cls: 12, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 6, mode: 'One-Shot', high56: true, pdfAvg: '4.3', prereq: 'Cell basics' },
+      { id: 'bio-16', subject: 'Biology', branch: '', name: 'Biotechnology: Principles and Processes', cls: 12, qs: '4–5 Qs', avgQ: 4.5, priority: 'High', week: 5, mode: 'Detailed', high56: true, pdfAvg: '5.0', prereq: 'Molecular Basis' },
+      { id: 'bio-17', subject: 'Biology', branch: '', name: 'Biotechnology and its Applications', cls: 12, qs: '3–4 Qs', avgQ: 3.5, priority: 'High', week: 5, mode: 'One-Shot', high56: true, pdfAvg: '3.3', prereq: 'Biotech Principles' },
+      { id: 'bio-18', subject: 'Biology', branch: '', name: 'Organisms and Populations', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 10, mode: 'One-Shot', high56: true, pdfAvg: '3.3', prereq: 'None' },
+      { id: 'bio-19', subject: 'Biology', branch: '', name: 'Biodiversity and Conservation', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'High', week: 10, mode: 'One-Shot', high56: true, pdfAvg: '3.3', prereq: 'None (numbers/examples)' },
+      { id: 'bio-20', subject: 'Biology', branch: '', name: 'Biological Classification', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 12, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'None (NCERT examples)' },
+      { id: 'bio-21', subject: 'Biology', branch: '', name: 'Plant Kingdom', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 11, mode: 'One-Shot', high56: true, pdfAvg: '3.0', prereq: 'None (life-cycle chart)' },
+      { id: 'bio-22', subject: 'Biology', branch: '', name: 'Morphology of Flowering Plants', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 11, mode: 'One-Shot', high56: true, pdfAvg: '3.0', prereq: 'None (floral formulas)' },
+      { id: 'bio-23', subject: 'Biology', branch: '', name: 'Structural Organisation in Animals (Tissues & Frog)', cls: 11, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 2, mode: 'One-Shot', high56: true, pdfAvg: '4.7', prereq: 'Pulled early for high ROI' },
+      { id: 'bio-24', subject: 'Biology', branch: '', name: 'Respiration in Plants', cls: 11, qs: '2 Qs', avgQ: 2.0, priority: 'Medium', week: 7, mode: 'Detailed', high56: false, pdfAvg: '', prereq: 'Photosynthesis (ATP logic)' },
+      { id: 'bio-25', subject: 'Biology', branch: '', name: 'Excretory Products and their Elimination', cls: 11, qs: '2 Qs', avgQ: 2.0, priority: 'Medium', week: 9, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Circulation (nephron)' },
+      { id: 'bio-26', subject: 'Biology', branch: '', name: 'Neural Control and Coordination', cls: 11, qs: '2 Qs', avgQ: 2.0, priority: 'Medium', week: 10, mode: 'Detailed', high56: false, pdfAvg: '', prereq: 'Cell membrane basics' },
+      { id: 'bio-27', subject: 'Biology', branch: '', name: 'Reproductive Health', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 4, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'Human Reproduction' },
+      { id: 'bio-28', subject: 'Biology', branch: '', name: 'Evolution', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 12, mode: 'One-Shot', high56: true, pdfAvg: '2.0', prereq: 'Genetics' },
+      { id: 'bio-29', subject: 'Biology', branch: '', name: 'Microbes in Human Welfare', cls: 12, qs: '2 Qs', avgQ: 2.0, priority: 'Medium', week: 6, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'None (NCERT tables)' },
+      { id: 'bio-30', subject: 'Biology', branch: '', name: 'Ecosystem', cls: 12, qs: '2–3 Qs', avgQ: 2.5, priority: 'Medium', week: 11, mode: 'One-Shot', high56: true, pdfAvg: '2.0', prereq: 'Organisms & Populations' },
+      { id: 'bio-31', subject: 'Biology', branch: '', name: 'The Living World', cls: 11, qs: '1 Q', avgQ: 1.0, priority: 'Low', week: 13, mode: 'One-Shot', high56: false, pdfAvg: '', prereq: 'None (30m taxonomy)' },
+      { id: 'bio-32', subject: 'Biology', branch: '', name: 'Anatomy of Flowering Plants', cls: 11, qs: '2 Qs', avgQ: 2.0, priority: 'Low', week: 13, mode: 'One-Shot', high56: true, pdfAvg: '2.3', prereq: 'Morphology basics' }
+    ];
+
+    const WEEKS = [
+      { num: 1, start: '2027-01-01', end: '2027-01-07', label: 'Jan 1 – Jan 7', theme: 'All 8 Foundations Kickoff (12h Sprint)', milestone: '10-yr PYQs on all 7 chapters; start D1 & D4 queue.' },
+      { num: 2, start: '2027-01-08', end: '2027-01-14', label: 'Jan 8 – Jan 14', theme: 'Mechanics, Bonding & Animal Diversity', milestone: 'First D7 reviews hit; 21-day 12h sprint check on Jan 11.' },
+      { num: 3, start: '2027-01-15', end: '2027-01-21', label: 'Jan 15 – Jan 21', theme: 'Rotational, Chem Thermo & Genetics I', milestone: 'Part Test 1 (Jan 17): W1–W2 (13 ch). Start D14 drills.' },
+      { num: 4, start: '2027-01-22', end: '2027-01-28', label: 'Jan 22 – Jan 28', theme: 'Phy Thermo, Equilibrium & Molecular Basis', milestone: 'First D21 locks hit; pair Phy & Chem Thermo PYQs.' },
+      { num: 5, start: '2027-01-29', end: '2027-02-04', label: 'Jan 29 – Feb 4', theme: 'Electrostatics, GOC & Biotechnology', milestone: 'Part Test 2 (Jan 31): W3–W4 + 10% W1–W2.' },
+      { num: 6, start: '2027-02-05', end: '2027-02-11', label: 'Feb 5 – Feb 11', theme: 'Current Electricity, Hydrocarbons & Health', milestone: 'Part Test 3 (Feb 7): W5 + Genetics & Biotech.' },
+      { num: 7, start: '2027-02-12', end: '2027-02-18', label: 'Feb 12 – Feb 18', theme: 'Magnetism, Coordination & Plant Phys', milestone: 'Part Test 4 (Feb 14): W6 + RE-NEET ’26 spike chapters.' },
+      { num: 8, start: '2027-02-19', end: '2027-02-25', label: 'Feb 19 – Feb 25', theme: 'EMI/AC, 12th Organic I & Human Phys I', milestone: 'Single reagent map covering Haloalkanes → Alcohols.' },
+      { num: 9, start: '2027-02-26', end: '2027-03-04', label: 'Feb 26 – Mar 4', theme: 'Optics, Aldehydes & Human Phys II', milestone: 'Part Test 5 (Feb 28): W7–W8 cumulative.' },
+      { num: 10, start: '2027-03-05', end: '2027-03-11', label: 'Mar 5 – Mar 11', theme: 'Modern Physics, Electrochem & Ecology', milestone: 'Cumulative Test (Mar 7): All 12th Phy + Organic. 90m Redox primer first.' },
+      { num: 11, start: '2027-03-12', end: '2027-03-18', label: 'Mar 12 – Mar 18', theme: 'Semiconductors, Kinetics & Plant Diversity', milestone: 'All High-Yield PDF chapters complete! Part Test 6 (Mar 14).' },
+      { num: 12, start: '2027-03-19', end: '2027-03-25', label: 'Mar 19 – Mar 25', theme: 'SHM/Waves, p-Block & Evolution', milestone: 'Full Bridge Mock 1 (Mar 21, 2:00–5:00 PM).' },
+      { num: 13, start: '2027-03-26', end: '2027-03-31', label: 'Mar 26 – Mar 31', theme: 'Final Low-Priority One-Shots & Closure', milestone: 'Full Bridge Mock 2 (Mar 28). 82/82 chapters done by 31 Mar.' }
+    ];
+
+    const DAILY_TEMPLATES = {
+      heavy: [
+        { id: 'slot-1', time: '06:30–07:30', label: '1-4-7-14-21 Slot A · Bio/Inorganic D1, D4, D7 recall' },
+        { id: 'slot-2', time: '07:45–10:15', label: 'Physics Lecture · Detailed PW Yakeen 2.0 (1.5–1.75×)' },
+        { id: 'slot-3', time: '10:35–12:35', label: 'Physics Practice · DPP + 40–50 PYQs + error mark' },
+        { id: 'slot-4', time: '14:00–16:10', label: 'Biology Core · Detailed / NCERT line-by-line + diagrams' },
+        { id: 'slot-5', time: '16:10–17:00', label: 'Biology Timed Qs · 60–90 MCQs / 10-yr PYQs' },
+        { id: 'slot-6', time: '18:00–20:00', label: 'Chemistry Lecture · Physical/Organic Detailed or NCERT' },
+        { id: 'slot-7', time: '20:45–21:30', label: 'Chemistry Practice · 30–40 Qs + NCERT intext/back' },
+        { id: 'slot-8', time: '21:30–22:00', label: 'D14/D21 Slot B · Mistake Copy & YPT Check' }
+      ],
+      light: [
+        { id: 'slot-1', time: '06:30–07:30', label: '1-4-7-14-21 Slot A · Recall + Formula Sheet Skim' },
+        { id: 'slot-2', time: '07:45–10:15', label: 'Physics One-Shot / PYQ Sweep + numerical traps' },
+        { id: 'slot-3', time: '10:35–12:35', label: 'Physics Timed Set · 45 mixed Qs in 50m + error log' },
+        { id: 'slot-4', time: '14:00–16:10', label: 'Biology One-Shot + Rapid NCERT Highlighting' },
+        { id: 'slot-5', time: '16:10–17:00', label: 'Biology Mixed PYQs · 75 Qs across recent 2 chapters' },
+        { id: 'slot-6', time: '18:00–20:00', label: 'Chemistry One-Shot · Named Reactions & Exceptions' },
+        { id: 'slot-7', time: '20:45–21:30', label: 'Chemistry PYQ Drill + Mistake Copy Redo' },
+        { id: 'slot-8', time: '21:30–22:00', label: 'Tracker Update & Backlog Trim' }
+      ],
+      sunday: [
+        { id: 'slot-1', time: '07:00–08:00', label: 'Light Formula Sheet & NCERT Table Skim' },
+        { id: 'slot-2', time: '08:15–10:30', label: 'Weekly Backlog Buffer · Missed lectures or D1–D14' },
+        { id: 'slot-3', time: '10:45–12:30', label: 'Weak-Spot Repair from Mistake Copy' },
+        { id: 'slot-4', time: '14:00–17:00', label: 'Part Test / Full Bridge Mock (Strict OMR Window)' },
+        { id: 'slot-5', time: '18:00–20:00', label: 'Deep Test Analysis · Concept / NCERT / Silly' },
+        { id: 'slot-6', time: '20:45–21:30', label: 'Queue Next Week Playlists & Rest Early' }
+      ],
+      april: [
+        { id: 'slot-1', time: '06:30–08:30', label: 'Morning Rapid NCERT Bio Pass (2–3 chapters)' },
+        { id: 'slot-2', time: '08:45–11:00', label: 'Physics Formula & High-Yield PYQ Repair' },
+        { id: 'slot-3', time: '11:15–12:45', label: 'Chemistry Reagents, Inorganic Tables & Mistake Copy' },
+        { id: 'slot-4', time: '14:00–17:00', label: 'Full-Length Mock Test (or Last Mock Error Redo)' },
+        { id: 'slot-5', time: '18:00–20:00', label: '3-Bucket Paper Analysis & NCERT Highlighting' },
+        { id: 'slot-6', time: '20:45–21:45', label: 'Log Mock Score + Light Flashcard Recall' }
+      ]
+    };
+
+    const MOCK_TESTS = [
+      { id: 'pt-1', type: 'part', name: 'Part Test 1 (W1–W2: 13 ch)', date: '2027-01-17' },
+      { id: 'pt-2', type: 'part', name: 'Part Test 2 (W3–W4 + 10% W1–W2)', date: '2027-01-31' },
+      { id: 'pt-3', type: 'part', name: 'Part Test 3 (W5 + Genetics/Biotech)', date: '2027-02-07' },
+      { id: 'pt-4', type: 'part', name: 'Part Test 4 (W6 + RE-NEET ’26 Spikes)', date: '2027-02-14' },
+      { id: 'pt-5', type: 'part', name: 'Part Test 5 (W7–W8 Cumulative)', date: '2027-02-28' },
+      { id: 'pt-6', type: 'part', name: 'Cumulative Test (12th Phy + Organic)', date: '2027-03-07' },
+      { id: 'pt-7', type: 'part', name: 'Part Test 6 (High-Yield Complete)', date: '2027-03-14' },
+      { id: 'bm-1', type: 'part', name: 'Full Bridge Mock 1 (Stamina Test)', date: '2027-03-21' },
+      { id: 'bm-2', type: 'april', name: 'Full Bridge Mock 2 (Pre-April)', date: '2027-03-28' },
+      { id: 'am-1', type: 'april', name: 'April Full Mock 1', date: '2027-04-01' },
+      { id: 'am-2', type: 'april', name: 'April Full Mock 2', date: '2027-04-03' },
+      { id: 'am-3', type: 'april', name: 'April Full Mock 3', date: '2027-04-05' },
+      { id: 'am-4', type: 'april', name: 'April Full Mock 4', date: '2027-04-08' },
+      { id: 'am-5', type: 'april', name: 'April Full Mock 5', date: '2027-04-10' },
+      { id: 'am-6', type: 'april', name: 'April Full Mock 6', date: '2027-04-12' },
+      { id: 'am-7', type: 'april', name: 'April Full Mock 7', date: '2027-04-14' },
+      { id: 'am-8', type: 'april', name: 'April Full Mock 8', date: '2027-04-16' },
+      { id: 'am-9', type: 'april', name: 'April Full Mock 9', date: '2027-04-18' },
+      { id: 'am-10', type: 'april', name: 'April Full Mock 10', date: '2027-04-20' },
+      { id: 'am-11', type: 'april', name: 'April Full Mock 11', date: '2027-04-22' },
+      { id: 'am-12', type: 'april', name: 'April Full Mock 12', date: '2027-04-24' },
+      { id: 'am-13', type: 'april', name: 'April Full Mock 13', date: '2027-04-26' },
+      { id: 'am-14', type: 'april', name: 'April Full Mock 14 (Final Drill)', date: '2027-04-29' }
+    ];
+
+    const APRIL_ROUNDS = [
+      { id: 'ar-1', label: 'Round 1A (Apr 1–7): 12th Bio, Human Phys & Genetics NCERT + 12th Phy Formulas' },
+      { id: 'ar-2', label: 'Round 1B (Apr 8–14): Organic Reagents, Coordination/d-f/p-Block & 11th Bio Diversity' },
+      { id: 'ar-3', label: 'Round 2 (Apr 15–21): Redo flagged Qs from Mocks 1–8 + NEET 2019–2026 PYQ Papers' },
+      { id: 'ar-4', label: 'Round 3 (Apr 22–28): Error-Copy Lock + NCERT Diagrams, Exceptions & Bold Lines' },
+      { id: 'ar-5', label: 'Taper (Apr 29–May 1): Sleep Reset + Formula Cards Only (Zero new Qs May 1 evening)' }
+    ];
+
+    const REV_OFFSETS = [1, 4, 7, 14, 21];
+    const REV_LABELS = { 1: '10m Blank Recall', 4: '15m Key Lines + 15 Qs', 7: '30m Error Redo + 25 PYQs', 14: '35m Timed Mix / Sun Test', 21: '15m Mistake Copy Lock' };
+    const PRIORITY_ORDER = ['Foundation', 'High', 'Medium', 'Low'];
+    const CLASS_ORDER = [11, 12];
+
+    const STORAGE_KEY_V3 = 'neet2027_master_planner_v3';
+    const LEGACY_KEY_V2 = 'neet2027_progress_tracker_v2';
+
+    const SUBJECT_TOTAL_WEIGHTS = {
+      Physics: CHAPTERS.filter(c => c.subject === 'Physics').reduce((s, c) => s + c.avgQ, 0),
+      Chemistry: CHAPTERS.filter(c => c.subject === 'Chemistry').reduce((s, c) => s + c.avgQ, 0),
+      Biology: CHAPTERS.filter(c => c.subject === 'Biology').reduce((s, c) => s + c.avgQ, 0)
+    };
+    const SUBJECT_MAX_MARKS = { Physics: 180, Chemistry: 180, Biology: 360 };
+
+    let appState = { chapters: {}, dailyChecks: {}, mocks: {}, aprilRounds: {} };
+
+    let activeView = 'today';
+    let selectedDate = '2027-01-01';
+    let weekFilter = 'all';
+    let expandedWeeks = new Set([1]);
+    let groupMode = 'week';
+    let activeSubject = 'All';
+    let activeClass = 'All';
+    let activePriority = 'All';
+    let activeMode = 'All';
+    let onlyHigh56 = false;
+    let activeStatus = 'All';
+    let searchQuery = '';
+    let mockFilter = 'all';
+
+    function formatISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function parseISO(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function addDays(isoStr, days) {
+      const d = parseISO(isoStr);
+      d.setDate(d.getDate() + days);
+      return formatISO(d);
+    }
+    function diffDays(isoA, isoB) {
+      return Math.round((parseISO(isoB) - parseISO(isoA)) / 86400000);
+    }
+
+    function initDefaultDate() {
+      const todayISO = formatISO(new Date());
+      selectedDate = (todayISO >= '2027-01-01' && todayISO <= '2027-05-02') ? todayISO : '2027-01-01';
+      const w = getWeekForDate(selectedDate);
+      if (w) expandedWeeks = new Set([w.num]);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_V3);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            chapters: parsed.chapters || {},
+            dailyChecks: parsed.dailyChecks || {},
+            mocks: parsed.mocks || {},
+            aprilRounds: parsed.aprilRounds || {}
+          };
+          return;
+        }
+        const legacy = localStorage.getItem(LEGACY_KEY_V2);
+        if (legacy) {
+          const old = JSON.parse(legacy);
+          Object.keys(old).forEach(id => {
+            const o = old[id];
+            appState.chapters[id] = {
+              completed: !!o.completed,
+              completedDate: o.completed ? '2027-01-01' : '',
+              lecture: !!o.completed,
+              ncert: !!o.ncert,
+              pyqs: !!o.pyqs,
+              rev: !!o.rev,
+              revSteps: { 1: !!o.rev, 4: !!o.rev, 7: !!o.rev, 14: !!o.rev, 21: !!o.rev }
+            };
+          });
+          saveState();
+        }
+      } catch (e) {
+        appState = { chapters: {}, dailyChecks: {}, mocks: {}, aprilRounds: {} };
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function getChState(id) {
+      if (!appState.chapters[id]) {
+        appState.chapters[id] = {
+          completed: false, completedDate: '', lecture: false, ncert: false, pyqs: false, rev: false,
+          revSteps: { 1: false, 4: false, 7: false, 14: false, 21: false }
+        };
+      }
+      if (!appState.chapters[id].revSteps) {
+        appState.chapters[id].revSteps = { 1: false, 4: false, 7: false, 14: false, 21: false };
+      }
+      return appState.chapters[id];
+    }
+
+    function getMockState(id) {
+      if (!appState.mocks[id]) {
+        appState.mocks[id] = { done: false, format: 'OMR', phy: '', chem: '', bio: '', concept: '', ncert: '', silly: '' };
+      }
+      return appState.mocks[id];
+    }
+
+    function getWeekForDate(iso) {
+      return WEEKS.find(w => iso >= w.start && iso <= w.end) || null;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function getDueRevisions(refDate) {
+      const items = [];
+      CHAPTERS.forEach(ch => {
+        const st = getChState(ch.id);
+        if (!st.completed || !st.completedDate) return;
+        REV_OFFSETS.forEach(offset => {
+          if (st.revSteps[offset]) return;
+          const dueDate = addDays(st.completedDate, offset);
+          const delta = diffDays(refDate, dueDate);
+          if (delta <= 0) items.push({ ch, offset, dueDate, overdueDays: Math.abs(delta) });
+        });
+      });
+      items.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.offset - b.offset);
+      return items;
+    }
+
+    function updateDashboard() {
+      let totalCompleted = 0, high56Done = 0;
+      const subjDone = { Physics: 0, Chemistry: 0, Biology: 0 };
+      const unlockedWeights = { Physics: 0, Chemistry: 0, Biology: 0 };
+
+      CHAPTERS.forEach(ch => {
+        const st = getChState(ch.id);
+        if (st.completed) {
+          totalCompleted++;
+          subjDone[ch.subject]++;
+          unlockedWeights[ch.subject] += ch.avgQ;
+          if (ch.high56) high56Done++;
+        }
+      });
+
+      const phyMarks = Math.round((unlockedWeights.Physics / SUBJECT_TOTAL_WEIGHTS.Physics) * SUBJECT_MAX_MARKS.Physics);
+      const chemMarks = Math.round((unlockedWeights.Chemistry / SUBJECT_TOTAL_WEIGHTS.Chemistry) * SUBJECT_MAX_MARKS.Chemistry);
+      const bioMarks = Math.round((unlockedWeights.Biology / SUBJECT_TOTAL_WEIGHTS.Biology) * SUBJECT_MAX_MARKS.Biology);
+      const totalMarks = Math.min(720, phyMarks + chemMarks + bioMarks);
+      const pct = Math.round((totalCompleted / CHAPTERS.length) * 100);
+
+      document.getElementById('overallCompletedCount').textContent = totalCompleted;
+      document.getElementById('overallPercent').textContent = `${pct}%`;
+      document.getElementById('high56Count').textContent = `High-Yield ${high56Done}/57`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+      document.getElementById('estimatedMarks').textContent = totalMarks;
+
+      document.getElementById('phyChDone').textContent = `${subjDone.Physics}/28`;
+      document.getElementById('chemChDone').textContent = `${subjDone.Chemistry}/22`;
+      document.getElementById('bioChDone').textContent = `${subjDone.Biology}/32`;
+
+      document.getElementById('physicsMarks').textContent = `${phyMarks}/180`;
+      document.getElementById('physicsBar').style.width = `${(phyMarks / 180) * 100}%`;
+      document.getElementById('chemistryMarks').textContent = `${chemMarks}/180`;
+      document.getElementById('chemistryBar').style.width = `${(chemMarks / 180) * 100}%`;
+      document.getElementById('biologyMarks').textContent = `${bioMarks}/360`;
+      document.getElementById('biologyBar').style.width = `${(bioMarks / 360) * 100}%`;
+
+      const daysToApr1 = diffDays(selectedDate, '2027-04-01');
+      const daysToExam = diffDays(selectedDate, '2027-05-02');
+      const badge = document.getElementById('countdownBadge');
+      badge.textContent = daysToApr1 > 0 ? `${daysToApr1}d to Apr 1` : (daysToExam > 0 ? `${daysToExam}d to NEET` : 'NEET Day');
+
+      const due = getDueRevisions(selectedDate);
+      const revBadge = document.getElementById('dueRevBadge');
+      if (due.length > 0) {
+        revBadge.textContent = due.length;
+        revBadge.classList.remove('hidden');
+      } else {
+        revBadge.classList.add('hidden');
+      }
+    }
+
+    function renderTodayView() {
+      const dateObj = parseISO(selectedDate);
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const dayIdx = dateObj.getDay();
+
+      document.getElementById('datePicker').value = selectedDate;
+      document.getElementById('todayDateLabel').textContent = `${dayNames[dayIdx]}, ${dateObj.getDate()} ${monthNames[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+
+      const week = getWeekForDate(selectedDate);
+      const phaseTag = document.getElementById('todayPhaseTag');
+      const banner = document.getElementById('todayContextBanner');
+
+      let templateKey = 'heavy';
+      let templateLabel = 'Mon–Thu Heavy Load';
+
+      if (selectedDate >= '2027-04-01') {
+        phaseTag.textContent = 'April Mock & Rapid Revision';
+        templateKey = 'april';
+        templateLabel = 'April Mock & NCERT Pass';
+        const todayMock = MOCK_TESTS.find(m => m.date === selectedDate);
+        banner.innerHTML = todayMock
+          ? `<span class="font-semibold text-rose-700">Mock Today (2:00–5:00 PM): ${todayMock.name}</span><span>Log score in Mocks</span>`
+          : `<span>Repair day: fix last mock’s Concept, NCERT &amp; Silly errors.</span><span class="font-semibold text-slate-700">${diffDays(selectedDate, '2027-05-02')}d to NEET</span>`;
+      } else if (week) {
+        phaseTag.textContent = `Week ${week.num} of 13 · ${week.theme}`;
+        if (dayIdx === 0) {
+          templateKey = 'sunday';
+          templateLabel = 'Sunday Test & Buffer';
+        } else if (dayIdx === 5 || dayIdx === 6) {
+          templateKey = 'light';
+          templateLabel = 'Fri–Sat Lighter Load';
+        }
+        const sprint = selectedDate <= '2027-01-11' ? ' · 12h Sprint' : '';
+        banner.innerHTML = `<span><strong class="text-slate-700">Milestone:</strong> ${week.milestone}</span><span class="font-medium text-slate-700">${templateLabel}${sprint}</span>`;
+      } else {
+        phaseTag.textContent = 'Pre-Launch Setup';
+        templateKey = 'light';
+        templateLabel = 'Setup Day';
+        banner.innerHTML = `<span><strong class="text-slate-700">Zero-Start Setup:</strong> Finish 3h Basic Maths &amp; Vectors primer, bookmark W1 lectures, create P/C/B Mistake Copy.</span>`;
+      }
+
+      // Revision Queue
+      const due = getDueRevisions(selectedDate);
+      const revSummary = document.getElementById('revQueueSummary');
+      const revList = document.getElementById('revQueueList');
+      revSummary.textContent = `${due.length} due`;
+      revSummary.className = due.length > 0
+        ? 'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700'
+        : 'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500';
+
+      if (due.length === 0) {
+        revList.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">No revisions due today. Complete a chapter below to schedule its D1–D21 cycle.</p>`;
+      } else {
+        revList.innerHTML = due.map(item => `
+          <div class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded">D${item.offset}</span>
+                <span class="text-sm font-medium text-slate-900 truncate">${item.ch.name}</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">${item.ch.subject} · ${REV_LABELS[item.offset]}${item.overdueDays > 0 ? ` · <span class="text-rose-600 font-medium">${item.overdueDays}d overdue</span>` : ''}</div>
+            </div>
+            <button type="button" data-rev-ch="${item.ch.id}" data-rev-step="${item.offset}" class="rev-complete-btn shrink-0 px-3 py-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-600 hover:text-white rounded-lg transition-colors">
+              Done
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Daily Checklist
+      const slots = DAILY_TEMPLATES[templateKey];
+      const checks = appState.dailyChecks[selectedDate] || {};
+      const doneSlots = slots.filter(s => checks[s.id]).length;
+      document.getElementById('dailyScheduleTitle').textContent = `Daily Checklist · ${templateLabel}`;
+      document.getElementById('dailyDoneCount').textContent = `${doneSlots}/${slots.length}`;
+      document.getElementById('dailyChecklist').innerHTML = slots.map(s => {
+        const checked = !!checks[s.id];
+        return `
+          <label class="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0 cursor-pointer group">
+            <input type="checkbox" data-daily-slot="${s.id}" class="daily-slot-cb mt-0.5 w-4 h-4 accent-slate-900 rounded cursor-pointer" ${checked ? 'checked' : ''}>
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] font-mono text-slate-400">${s.time}</div>
+              <div class="text-sm leading-snug ${checked ? 'line-through text-slate-400' : 'text-slate-800 group-hover:text-slate-950'}">${s.label}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      // Active Week Quick Chapters
+      const activeW = week ? week.num : 1;
+      const wChaps = CHAPTERS.filter(c => c.week === activeW);
+      const wDone = wChaps.filter(c => getChState(c.id).completed).length;
+      document.getElementById('activeWeekQuickTitle').textContent = `Week ${activeW} Chapters · ${wDone}/${wChaps.length}`;
+      document.getElementById('activeWeekQuickList').innerHTML = wChaps.map(ch => {
+        const st = getChState(ch.id);
+        return `
+          <label class="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0 cursor-pointer">
+            <div class="flex items-start gap-3 min-w-0">
+              <input type="checkbox" data-id="${ch.id}" class="chapter-checkbox mt-0.5 w-4 h-4 accent-slate-900 rounded cursor-pointer" ${st.completed ? 'checked' : ''}>
+              <div class="min-w-0">
+                <div class="text-sm font-medium leading-snug ${st.completed ? 'line-through text-slate-400' : 'text-slate-900'}">${ch.name}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${ch.subject} · Class ${ch.cls} · ${ch.qs}${st.completedDate ? ` · D0 ${st.completedDate}` : ''}</div>
+              </div>
+            </div>
+            <span class="shrink-0 text-[11px] font-medium ${ch.mode === 'Detailed' ? 'text-blue-700' : 'text-teal-700'}">${ch.mode}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderWeeksView() {
+      const container = document.getElementById('weeksContainer');
+      const cards = [];
+
+      WEEKS.forEach(w => {
+        const wChaps = CHAPTERS.filter(c => c.week === w.num);
+        const done = wChaps.filter(c => getChState(c.id).completed).length;
+        const pct = Math.round((done / wChaps.length) * 100);
+        const detailedCnt = wChaps.filter(c => c.mode === 'Detailed').length;
+        const oneShotCnt = wChaps.length - detailedCnt;
+
+        if (weekFilter === 'pending' && done === wChaps.length) return;
+        if (weekFilter === 'done' && done < wChaps.length) return;
+
+        const isOpen = expandedWeeks.has(w.num);
+        cards.push(`
+          <article class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+            <button type="button" data-toggle-week="${w.num}" class="week-accordion-btn w-full text-left p-4 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="font-bold text-slate-900">W${w.num}</span>
+                  <span class="text-slate-400">·</span>
+                  <span class="text-slate-500 font-medium">${w.label}</span>
+                  <span class="text-slate-300">·</span>
+                  <span class="text-slate-400">${detailedCnt}D / ${oneShotCnt}O</span>
+                </div>
+                <h3 class="text-sm font-semibold text-slate-900 mt-1">${w.theme}</h3>
+                <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden mt-2.5">
+                  <div class="h-full ${pct === 100 ? 'bg-emerald-600' : 'bg-slate-900'} rounded-full transition-all" style="width:${pct}%"></div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-bold ${pct === 100 ? 'text-emerald-600' : 'text-slate-700'}">${done}/${wChaps.length}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${isOpen ? '▲' : '▼'}</div>
+              </div>
+            </button>
+            ${isOpen ? `
+              <div class="px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
+                <p class="text-xs text-slate-500 bg-slate-50 rounded-xl px-3 py-2"><strong class="text-slate-700">Milestone:</strong> ${w.milestone}</p>
+                <div class="divide-y divide-slate-100">
+                  ${wChaps.map(ch => buildChapterRowHTML(ch)).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `);
+      });
+
+      container.innerHTML = cards.length
+        ? cards.join('')
+        : `<div class="bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-xs text-slate-400">No weeks match this filter.</div>`;
+    }
+
+    function getSubjectDot(subject) {
+      if (subject === 'Physics') return 'bg-blue-600';
+      if (subject === 'Chemistry') return 'bg-indigo-600';
+      return 'bg-emerald-600';
+    }
+
+    function buildChapterRowHTML(ch) {
+      const st = getChState(ch.id);
+      const subjectLabel = ch.branch ? `${ch.subject} (${ch.branch})` : ch.subject;
+      const modeText = ch.mode === 'Detailed'
+        ? `<span class="text-blue-700 font-medium">Detailed</span>`
+        : `<span class="text-teal-700 font-medium">One-Shot</span>`;
+
+      const revDots = REV_OFFSETS.map(step => {
+        const done = !!st.revSteps[step];
+        return `<button type="button" data-rev-ch="${ch.id}" data-rev-step="${step}" class="rev-step-chip px-1.5 py-0.5 text-[10px] font-semibold rounded transition-colors ${
+          done ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-400 hover:text-slate-700'
+        }" title="${REV_LABELS[step]}">D${step}</button>`;
+      }).join('');
+
+      return `
+        <div class="py-3 first:pt-1 last:pb-1 transition-opacity ${st.completed ? 'opacity-65' : ''}">
+          <div class="flex items-start gap-3">
+            <label class="pt-0.5 cursor-pointer shrink-0">
+              <input type="checkbox" data-id="${ch.id}" class="chapter-checkbox w-4 h-4 rounded border-slate-300 accent-slate-900 cursor-pointer" ${st.completed ? 'checked' : ''} aria-label="Mark ${ch.name} complete">
+            </label>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline justify-between gap-2">
+                <h4 class="text-sm font-semibold leading-snug ${st.completed ? 'line-through text-slate-400' : 'text-slate-900'}">${ch.name}</h4>
+                <span class="shrink-0 text-[11px] font-medium text-slate-400">W${ch.week} · ${ch.qs}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1 text-xs text-slate-500">
+                <span class="inline-block w-1.5 h-1.5 rounded-full ${getSubjectDot(ch.subject)}"></span>
+                <span>${subjectLabel}</span>
+                <span class="text-slate-300">·</span>
+                <span>Class ${ch.cls}</span>
+                <span class="text-slate-300">·</span>
+                <span>${ch.priority}</span>
+                <span class="text-slate-300">·</span>
+                ${modeText}
+                ${ch.high56 ? `<span class="text-slate-300">·</span><span class="text-emerald-700 font-medium">High-Yield${ch.pdfAvg ? ` (${ch.pdfAvg})` : ''}</span>` : ''}
+              </div>
+
+              <div class="text-[11px] text-slate-400 mt-1">Prereq: ${ch.prereq}${st.completedDate ? ` · D0 ${st.completedDate}` : ''}</div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-id="${ch.id}" data-milestone="lecture" class="milestone-chip px-2 py-0.5 text-[11px] font-medium rounded-md border transition-colors ${st.lecture ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'}">${st.lecture ? '✓ ' : ''}Lec</button>
+                  <button type="button" data-id="${ch.id}" data-milestone="ncert" class="milestone-chip px-2 py-0.5 text-[11px] font-medium rounded-md border transition-colors ${st.ncert ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'}">${st.ncert ? '✓ ' : ''}NCERT</button>
+                  <button type="button" data-id="${ch.id}" data-milestone="pyqs" class="milestone-chip px-2 py-0.5 text-[11px] font-medium rounded-md border transition-colors ${st.pyqs ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'}">${st.pyqs ? '✓ ' : ''}PYQs</button>
+                </div>
+                <div class="flex items-center gap-1">${revDots}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateActiveFilterBadge() {
+      let count = 0;
+      if (groupMode !== 'week') count++;
+      if (activeClass !== 'All') count++;
+      if (activePriority !== 'All') count++;
+      if (activeStatus !== 'All') count++;
+      const badge = document.getElementById('activeFilterCount');
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderChaptersView() {
+      const listEl = document.getElementById('chapterList');
+      const emptyEl = document.getElementById('emptyState');
+      const q = searchQuery.trim().toLowerCase();
+      updateActiveFilterBadge();
+
+      const filtered = CHAPTERS.filter(ch => {
+        const st = getChState(ch.id);
+        if (activeSubject !== 'All' && ch.subject !== activeSubject) return false;
+        if (activeClass !== 'All' && String(ch.cls) !== activeClass) return false;
+        if (activePriority !== 'All' && ch.priority !== activePriority) return false;
+        if (activeMode !== 'All' && ch.mode !== activeMode) return false;
+        if (onlyHigh56 && !ch.high56) return false;
+        if (activeStatus === 'Completed' && !st.completed) return false;
+        if (activeStatus === 'Pending' && st.completed) return false;
+        if (q) {
+          const hay = `${ch.name} ${ch.subject} ${ch.branch} class ${ch.cls} w${ch.week} ${ch.mode} ${ch.prereq}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('visibleCount').textContent = `${filtered.length} chapter${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const sections = [];
+      if (groupMode === 'week') {
+        WEEKS.forEach(w => {
+          const wChaps = filtered.filter(c => c.week === w.num);
+          if (!wChaps.length) return;
+          const done = wChaps.filter(c => getChState(c.id).completed).length;
+          sections.push(`
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+              <div class="flex items-center justify-between pb-2.5 mb-1 border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-900">Week ${w.num} · ${w.label}</span>
+                <span class="text-xs text-slate-400 font-medium">${done}/${wChaps.length}</span>
+              </div>
+              <div class="divide-y divide-slate-100">${wChaps.map(buildChapterRowHTML).join('')}</div>
+            </div>
+          `);
+        });
+      } else if (groupMode === 'priority') {
+        PRIORITY_ORDER.forEach(priority => {
+          const tier = filtered.filter(c => c.priority === priority);
+          if (!tier.length) return;
+          const done = tier.filter(c => getChState(c.id).completed).length;
+          const subHtml = CLASS_ORDER.map(cls => {
+            const clsCh = tier.filter(c => c.cls === cls);
+            if (!clsCh.length) return '';
+            return `
+              <div class="pt-3 first:pt-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Class ${cls}th (${clsCh.length})</div>
+                <div class="divide-y divide-slate-100">${clsCh.map(buildChapterRowHTML).join('')}</div>
+              </div>
+            `;
+          }).join('');
+          sections.push(`
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+              <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-900 uppercase tracking-wide">${priority} Priority</span>
+                <span class="text-xs text-slate-400 font-medium">${done}/${tier.length}</span>
+              </div>
+              ${subHtml}
+            </div>
+          `);
+        });
+      } else {
+        CLASS_ORDER.forEach(cls => {
+          const clsCh = filtered.filter(c => c.cls === cls);
+          if (!clsCh.length) return;
+          const done = clsCh.filter(c => getChState(c.id).completed).length;
+          const subHtml = PRIORITY_ORDER.map(priority => {
+            const tier = clsCh.filter(c => c.priority === priority);
+            if (!tier.length) return '';
+            return `
+              <div class="pt-3 first:pt-1">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${priority} (${tier.length})</div>
+                <div class="divide-y divide-slate-100">${tier.map(buildChapterRowHTML).join('')}</div>
+              </div>
+            `;
+          }).join('');
+          sections.push(`
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4">
+              <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-900 uppercase tracking-wide">Class ${cls}th Syllabus</span>
+                <span class="text-xs text-slate-400 font-medium">${done}/${clsCh.length}</span>
+              </div>
+              ${subHtml}
+            </div>
+          `);
+        });
+      }
+
+      listEl.innerHTML = sections.join('');
+    }
+
+    function renderMocksView() {
+      const scored = [];
+      let doneCount = 0;
+      MOCK_TESTS.forEach(m => {
+        const st = getMockState(m.id);
+        if (st.done) doneCount++;
+        if (st.phy !== '' || st.chem !== '' || st.bio !== '') {
+          const total = Math.min(720, (Number(st.phy) || 0) + (Number(st.chem) || 0) + (Number(st.bio) || 0));
+          scored.push({ name: m.name, total });
+        }
+      });
+
+      document.getElementById('mockCountStat').textContent = `${doneCount}/${MOCK_TESTS.length}`;
+      if (scored.length > 0) {
+        document.getElementById('mockBestStat').textContent = `${Math.max(...scored.map(s => s.total))}`;
+        document.getElementById('mockAvgStat').textContent = `${Math.round(scored.reduce((a, s) => a + s.total, 0) / scored.length)}`;
+        document.getElementById('mockLastStat').textContent = `${scored[scored.length - 1].total}`;
+      } else {
+        document.getElementById('mockBestStat').textContent = '—';
+        document.getElementById('mockAvgStat').textContent = '—';
+        document.getElementById('mockLastStat').textContent = '—';
+      }
+
+      const chartWrap = document.getElementById('mockChartWrap');
+      if (scored.length < 2) {
+        chartWrap.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Log P/C/B scores on 2+ mocks below to plot your progression toward 650+.</p>`;
+      } else {
+        const W = 600, H = 120, padL = 34, padR = 14, padT = 14, padB = 18;
+        const stepX = (W - padL - padR) / (scored.length - 1);
+        const yFor = v => padT + ((720 - Math.max(0, Math.min(720, v))) / 720) * (H - padT - padB);
+        const targetY = yFor(650);
+        const pts = scored.map((s, i) => `${(padL + i * stepX).toFixed(1)},${yFor(s.total).toFixed(1)}`).join(' ');
+        const dots = scored.map((s, i) => `<circle cx="${(padL + i * stepX).toFixed(1)}" cy="${yFor(s.total).toFixed(1)}" r="3.5" fill="#0F172A"><title>${s.name}: ${s.total}/720</title></circle>`).join('');
+        chartWrap.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-28 block">
+            <line x1="${padL}" y1="${targetY}" x2="${W - padR}" y2="${targetY}" stroke="#10B981" stroke-dasharray="4 4" stroke-width="1"/>
+            <text x="${padL - 5}" y="${targetY + 3}" text-anchor="end" font-size="10" fill="#059669">650</text>
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#E2E8F0" stroke-width="1"/>
+            <polyline fill="none" stroke="#0F172A" stroke-width="2" points="${pts}"/>
+            ${dots}
+          </svg>
+        `;
+      }
+
+      document.getElementById('aprilRoundsList').innerHTML = APRIL_ROUNDS.map(r => {
+        const checked = !!appState.aprilRounds[r.id];
+        return `
+          <label class="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0 cursor-pointer">
+            <input type="checkbox" data-april-round="${r.id}" class="april-round-cb mt-0.5 w-4 h-4 accent-slate-900 rounded" ${checked ? 'checked' : ''}>
+            <span class="text-xs sm:text-sm leading-snug ${checked ? 'line-through text-slate-400' : 'text-slate-700'}">${r.label}</span>
+          </label>
+        `;
+      }).join('');
+
+      const filteredMocks = MOCK_TESTS.filter(m => mockFilter === 'all' || m.type === mockFilter);
+      document.getElementById('mocksList').innerHTML = filteredMocks.map(m => {
+        const st = getMockState(m.id);
+        const hasScore = st.phy !== '' || st.chem !== '' || st.bio !== '';
+        const total = Math.min(720, (Number(st.phy) || 0) + (Number(st.chem) || 0) + (Number(st.bio) || 0));
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2.5 cursor-pointer min-w-0">
+                <input type="checkbox" data-mock-done="${m.id}" class="mock-done-cb w-4 h-4 accent-slate-900 rounded" ${st.done ? 'checked' : ''}>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-slate-900 truncate">${m.name}</div>
+                  <div class="text-xs text-slate-400 flex items-center gap-2"><span>${m.date} · 2:00–5:00 PM (180m)</span><button type="button" data-mock-fmt="${m.id}" class="mock-fmt-btn px-1.5 py-0.5 text-[10px] font-semibold rounded border ${(st.format || 'OMR') === 'CBT' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-600 border-slate-200'}">${st.format || 'OMR'}</button></div>
+                </div>
+              </label>
+              <span class="shrink-0 text-xs font-bold ${hasScore ? (total >= 650 ? 'text-emerald-600' : 'text-slate-900') : 'text-slate-300'}">
+                ${hasScore ? `${total} / 720` : '—'}
+              </span>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mt-3 pt-2.5 border-t border-slate-100">
+              <input type="number" min="0" max="180" placeholder="Phy /180" value="${st.phy}" data-mock-id="${m.id}" data-mock-field="phy" class="mock-input text-xs bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1.5 text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400">
+              <input type="number" min="0" max="180" placeholder="Chem /180" value="${st.chem}" data-mock-id="${m.id}" data-mock-field="chem" class="mock-input text-xs bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1.5 text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400">
+              <input type="number" min="0" max="360" placeholder="Bio /360" value="${st.bio}" data-mock-id="${m.id}" data-mock-field="bio" class="mock-input text-xs bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1.5 text-slate-800 focus:bg-white focus:outline-none focus:border-slate-400">
+              <input type="number" min="0" max="180" placeholder="Concept -" value="${st.concept}" data-mock-id="${m.id}" data-mock-field="concept" class="mock-input text-xs bg-white border border-slate-200/80 rounded-lg px-2 py-1.5 text-slate-600 focus:outline-none focus:border-slate-400" title="Concept errors">
+              <input type="number" min="0" max="180" placeholder="NCERT -" value="${st.ncert}" data-mock-id="${m.id}" data-mock-field="ncert" class="mock-input text-xs bg-white border border-slate-200/80 rounded-lg px-2 py-1.5 text-slate-600 focus:outline-none focus:border-slate-400" title="NCERT misses">
+              <input type="number" min="0" max="180" placeholder="Silly -" value="${st.silly}" data-mock-id="${m.id}" data-mock-field="silly" class="mock-input text-xs bg-white border border-slate-200/80 rounded-lg px-2 py-1.5 text-slate-600 focus:outline-none focus:border-slate-400" title="Silly/time errors">
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      updateDashboard();
+      if (activeView === 'today') renderTodayView();
+      if (activeView === 'weeks') renderWeeksView();
+      if (activeView === 'chapters') renderChaptersView();
+      if (activeView === 'mocks') renderMocksView();
+    }
+
+    function switchView(view) {
+      activeView = view;
+      ['today', 'weeks', 'chapters', 'mocks'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.main-tab').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = `main-tab py-1.5 px-1 text-xs rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+          active ? 'font-semibold bg-white text-slate-900 shadow-2xs' : 'font-medium text-slate-500 hover:text-slate-900'
+        }`;
+      });
+      renderAll();
+    }
+
+    // Event Wiring
+    document.querySelectorAll('.main-tab').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+    document.getElementById('jumpToWeeksBtn').addEventListener('click', () => switchView('weeks'));
+
+    document.getElementById('prevDayBtn').addEventListener('click', () => {
+      if (selectedDate > '2026-12-30') { selectedDate = addDays(selectedDate, -1); renderAll(); }
+    });
+    document.getElementById('nextDayBtn').addEventListener('click', () => {
+      if (selectedDate < '2027-05-02') { selectedDate = addDays(selectedDate, 1); renderAll(); }
+    });
+    document.getElementById('datePicker').addEventListener('change', (e) => {
+      if (e.target.value) { selectedDate = e.target.value; renderAll(); }
+    });
+
+    document.getElementById('toggleMoreFiltersBtn').addEventListener('click', () => {
+      document.getElementById('moreFiltersPanel').classList.toggle('hidden');
+    });
+
+    document.body.addEventListener('change', (e) => {
+      if (e.target.classList.contains('chapter-checkbox')) {
+        const st = getChState(e.target.dataset.id);
+        st.completed = e.target.checked;
+        if (st.completed && !st.completedDate) {
+          st.completedDate = selectedDate;
+          showToast('Completed · 1-4-7-14-21 revisions scheduled');
+        } else if (!st.completed) {
+          st.completedDate = '';
+        }
+        saveState();
+        renderAll();
+      } else if (e.target.classList.contains('daily-slot-cb')) {
+        if (!appState.dailyChecks[selectedDate]) appState.dailyChecks[selectedDate] = {};
+        appState.dailyChecks[selectedDate][e.target.dataset.dailySlot] = e.target.checked;
+        saveState();
+        renderTodayView();
+      } else if (e.target.classList.contains('april-round-cb')) {
+        appState.aprilRounds[e.target.dataset.aprilRound] = e.target.checked;
+        saveState();
+        renderMocksView();
+      } else if (e.target.classList.contains('mock-done-cb')) {
+        const st = getMockState(e.target.dataset.mockDone);
+        st.done = e.target.checked;
+        saveState();
+        renderMocksView();
+      }
+    });
+
+    document.body.addEventListener('input', (e) => {
+      if (e.target.classList.contains('mock-input')) {
+        const id = e.target.dataset.mockId;
+        const field = e.target.dataset.mockField;
+        const st = getMockState(id);
+        st[field] = e.target.value;
+        if ((field === 'phy' || field === 'chem' || field === 'bio') && e.target.value !== '') st.done = true;
+        saveState();
+        const scored = [];
+        let doneCount = 0;
+        MOCK_TESTS.forEach(m => {
+          const ms = getMockState(m.id);
+          if (ms.done) doneCount++;
+          if (ms.phy !== '' || ms.chem !== '' || ms.bio !== '') {
+            scored.push(Math.min(720, (Number(ms.phy) || 0) + (Number(ms.chem) || 0) + (Number(ms.bio) || 0)));
+          }
+        });
+        document.getElementById('mockCountStat').textContent = `${doneCount}/${MOCK_TESTS.length}`;
+        if (scored.length) {
+          document.getElementById('mockBestStat').textContent = Math.max(...scored);
+          document.getElementById('mockAvgStat').textContent = Math.round(scored.reduce((a, b) => a + b, 0) / scored.length);
+          document.getElementById('mockLastStat').textContent = scored[scored.length - 1];
+        }
+      }
+    });
+
+    document.body.addEventListener('click', (e) => {
+      const mChip = e.target.closest('.milestone-chip');
+      if (mChip) {
+        const st = getChState(mChip.dataset.id);
+        st[mChip.dataset.milestone] = !st[mChip.dataset.milestone];
+        if (st.lecture && st.ncert && st.pyqs && !st.completed) {
+          st.completed = true;
+          st.completedDate = selectedDate;
+          showToast('All 3 milestones done · chapter complete');
+        }
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const revBtn = e.target.closest('.rev-step-chip, .rev-complete-btn');
+      if (revBtn) {
+        const st = getChState(revBtn.dataset.revCh);
+        const step = Number(revBtn.dataset.revStep);
+        st.revSteps[step] = revBtn.classList.contains('rev-complete-btn') ? true : !st.revSteps[step];
+        st.rev = REV_OFFSETS.every(o => st.revSteps[o]);
+        saveState();
+        renderAll();
+        if (st.revSteps[step]) showToast(`D${step} revision marked done`);
+        return;
+      }
+
+      const fmtBtn = e.target.closest('.mock-fmt-btn');
+      if (fmtBtn) {
+        const ms = getMockState(fmtBtn.dataset.mockFmt);
+        ms.format = (ms.format || 'OMR') === 'OMR' ? 'CBT' : 'OMR';
+        saveState();
+        renderMocksView();
+        return;
+      }
+
+      const wBtn = e.target.closest('.week-accordion-btn');
+      if (wBtn) {
+        const num = Number(wBtn.dataset.toggleWeek);
+        if (expandedWeeks.has(num)) expandedWeeks.delete(num);
+        else expandedWeeks.add(num);
+        renderWeeksView();
+      }
+    });
+
+    document.querySelectorAll('.week-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        weekFilter = btn.dataset.weekfilter;
+        document.querySelectorAll('.week-filter-btn').forEach(b => {
+          const active = b.dataset.weekfilter === weekFilter;
+          b.className = `week-filter-btn px-2.5 py-1 text-xs rounded-lg ${active ? 'font-semibold bg-white text-slate-900 shadow-2xs' : 'font-medium text-slate-500 hover:text-slate-900'}`;
+        });
+        renderWeeksView();
+      });
+    });
+
+    document.querySelectorAll('.group-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        groupMode = btn.dataset.group;
+        document.querySelectorAll('.group-toggle').forEach(b => {
+          b.className = `group-toggle px-2.5 py-1 text-xs rounded-lg ${b.dataset.group === groupMode ? 'font-semibold bg-slate-900 text-white' : 'font-medium bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+        });
+        renderChaptersView();
+      });
+    });
+
+    document.querySelectorAll('.subject-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSubject = btn.dataset.subject;
+        document.querySelectorAll('.subject-tab').forEach(b => {
+          b.className = `subject-tab py-1.5 text-xs rounded-lg transition-all ${b.dataset.subject === activeSubject ? 'font-semibold bg-white text-slate-900 shadow-2xs' : 'font-medium text-slate-500 hover:text-slate-900'}`;
+        });
+        renderChaptersView();
+      });
+    });
+
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-pill').forEach(b => {
+          b.className = `mode-pill px-2.5 py-1 text-xs rounded-full ${b.dataset.mode === activeMode ? 'font-semibold bg-slate-900 text-white' : 'font-medium bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+        });
+        renderChaptersView();
+      });
+    });
+
+    document.getElementById('high56Toggle').addEventListener('click', (e) => {
+      onlyHigh56 = !onlyHigh56;
+      e.target.className = onlyHigh56
+        ? 'px-2.5 py-1 text-xs font-semibold rounded-full bg-teal-700 text-white border border-teal-700'
+        : 'px-2.5 py-1 text-xs font-medium rounded-full border border-slate-200 text-slate-600 hover:border-teal-500 hover:text-teal-700';
+      renderChaptersView();
+    });
+
+    document.querySelectorAll('.class-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeClass = btn.dataset.class;
+        document.querySelectorAll('.class-pill').forEach(b => {
+          b.className = `class-pill px-2.5 py-1 text-xs rounded-lg ${b.dataset.class === activeClass ? 'font-semibold bg-slate-900 text-white' : 'font-medium bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+        });
+        renderChaptersView();
+      });
+    });
+
+    document.querySelectorAll('.priority-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePriority = btn.dataset.priority;
+        document.querySelectorAll('.priority-pill').forEach(b => {
+          b.className = `priority-pill px-2.5 py-1 text-xs rounded-lg ${b.dataset.priority === activePriority ? 'font-semibold bg-slate-900 text-white' : 'font-medium bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+        });
+        renderChaptersView();
+      });
+    });
+
+    document.querySelectorAll('.status-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStatus = btn.dataset.status;
+        document.querySelectorAll('.status-pill').forEach(b => {
+          b.className = `status-pill px-2.5 py-1 text-xs rounded-lg ${b.dataset.status === activeStatus ? 'font-semibold bg-slate-900 text-white' : 'font-medium bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+        });
+        renderChaptersView();
+      });
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderChaptersView();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchInput.focus();
+      renderChaptersView();
+    });
+
+    document.querySelectorAll('.mock-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mockFilter = btn.dataset.mockfilter;
+        document.querySelectorAll('.mock-filter-btn').forEach(b => {
+          const active = b.dataset.mockfilter === mockFilter;
+          b.className = `mock-filter-btn px-3 py-1.5 text-xs rounded-full ${active ? 'font-semibold bg-slate-900 text-white' : 'font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`;
+        });
+        renderMocksView();
+      });
+    });
+
+    // Backup Modal
+    const backupModal = document.getElementById('backupModal');
+    const backupTextarea = document.getElementById('backupTextarea');
+    document.getElementById('backupBtn').addEventListener('click', () => {
+      backupTextarea.value = JSON.stringify(appState, null, 2);
+      backupModal.classList.remove('hidden');
+    });
+    document.getElementById('closeBackupBtn').addEventListener('click', () => backupModal.classList.add('hidden'));
+    backupModal.addEventListener('click', (e) => { if (e.target === backupModal) backupModal.classList.add('hidden'); });
+    document.getElementById('copyBackupBtn').addEventListener('click', () => {
+      backupTextarea.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(backupTextarea.value);
+        else document.execCommand('copy');
+        showToast('Backup JSON copied');
+      } catch (e) {
+        document.execCommand('copy');
+        showToast('Backup JSON copied');
+      }
+    });
+    document.getElementById('importBackupBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(backupTextarea.value);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+        appState = {
+          chapters: parsed.chapters || {},
+          dailyChecks: parsed.dailyChecks || {},
+          mocks: parsed.mocks || {},
+          aprilRounds: parsed.aprilRounds || {}
+        };
+        saveState();
+        backupModal.classList.add('hidden');
+        renderAll();
+        showToast('Progress imported');
+      } catch (err) {
+        showToast('Invalid JSON backup');
+      }
+    });
+
+    // Reset Modal
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('resetBtn').addEventListener('click', () => resetModal.classList.remove('hidden'));
+    document.getElementById('cancelResetBtn').addEventListener('click', () => resetModal.classList.add('hidden'));
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      appState = { chapters: {}, dailyChecks: {}, mocks: {}, aprilRounds: {} };
+      saveState();
+      resetModal.classList.add('hidden');
+      renderAll();
+      showToast('All progress reset');
+    });
+    resetModal.addEventListener('click', (e) => { if (e.target === resetModal) resetModal.classList.add('hidden'); });
+
+    initDefaultDate();
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
